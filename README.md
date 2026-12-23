@@ -1,27 +1,30 @@
-# market-data-staleness
+# Market Data Staleness
 
-Audit quote timestamp age against explicit observation time and symbol freshness limits.
-
-## Why use it
-
-Input now, default max_age_seconds, optional symbol_overrides mapping, expected_symbols list and quotes. Uses offset-aware timestamps; flags stale, future-dated and missing symbols. Selects most recent non-future quote per instrument; future rows are still flagged. Ages are elapsed wall-clock seconds, not exchange session time: use configurable limits for market closures. Does not verify exchange entitlements or quote quality.
-
-## Run
-
-Python 3.11+; no dependencies or network access. Clone this repository, then run:
+A quote can look valid but be too old for the decision you're making. This tool compares the feed's timestamps with an explicit observation time, so replaying yesterday's audit gives the same result.
 
 ```bash
 python market_data_staleness.py example.json
+# Exit 1: the example intentionally contains stale and missing data.
+```
+
+At 09:02 UTC, the sample's age limit is 60 seconds:
+
+| Symbol | Age | Result |
+|---|---:|---|
+| A | 60 seconds | Within limit |
+| B | 120 seconds | Stale |
+| C | — | Missing |
+
+For each symbol the most recent nonfuture quote is selected. Future-dated rows are flagged independently. The report can also identify symbols that never arrived.
+
+Supply `now`, `max_age_seconds` and a list of `quotes` containing symbols and offset-aware timestamps. `expected_symbols` and per-symbol `symbol_overrides` are optional. See [example.json](example.json).
+
+Ages are elapsed time, not exchange-session time. Choose different limits during closures, and remember that freshness doesn't prove the price is correct, executable or properly licensed.
+
+Python 3.11+ with no external packages. Use `-` to pipe JSON or call `audit(data)`. Exit 0: clean; 1: findings; 2: invalid input.
+
+```bash
 python -m unittest discover -v
 ```
 
-Input is a JSON object with the fields in `example.json`. Use `-` for stdin.
-Results are JSON; decimal monetary results are emitted as exact decimal strings.
-Exit status: 0 no findings, 1 audit findings (inspect the `issues` array), 2 invalid input.
-Import `audit(data)` for the same functionality as the CLI.
-
-Synthetic input only; use authorized sources and verify conventions against the vendor or issuer.
-This tool does not supply market data, make trades, or provide investment advice. No warranty.
-
-## License
-MIT.
+MIT license.
