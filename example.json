@@ -1,0 +1,19 @@
+{
+  "now": "2026-01-02T09:02:00+00:00",
+  "max_age_seconds": 60,
+  "quotes": [
+    {
+      "symbol": "A",
+      "timestamp": "2026-01-02T09:01:00+00:00"
+    },
+    {
+      "symbol": "B",
+      "timestamp": "2026-01-02T09:00:00+00:00"
+    }
+  ],
+  "expected_symbols": [
+    "A",
+    "B",
+    "C"
+  ]
+}
